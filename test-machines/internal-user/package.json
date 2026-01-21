@@ -1,0 +1,19 @@
+{
+  "name": "internal-user-tests",
+  "version": "1.0.0",
+  "description": "Internal User Test Suite - Simulates employee behavior",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node src/index.js",
+    "test:auth": "node src/tests/auth.test.js",
+    "test:user": "node src/tests/user.test.js",
+    "test:products": "node src/tests/products.test.js",
+    "test:messages": "node src/tests/messages.test.js",
+    "test:admin": "node src/tests/admin.test.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "ws": "^8.14.2",
+    "chalk": "^4.1.2"
+  }
+}

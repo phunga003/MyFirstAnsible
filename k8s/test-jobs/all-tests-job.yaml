@@ -1,0 +1,89 @@
+# All Tests Job - Runs both internal and public user tests sequentially
+# Use this for a complete test run
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nexuscloud-full-tests
+  namespace: nexuscloud
+  labels:
+    app: test-runner
+    test-type: full-suite
+    app.kubernetes.io/name: nexuscloud-full-tests
+    app.kubernetes.io/component: testing
+spec:
+  ttlSecondsAfterFinished: 600  # Clean up after 10 minutes
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app: test-runner
+        test-type: full-suite
+    spec:
+      restartPolicy: Never
+      initContainers:
+        # Wait for services to be ready
+        - name: wait-for-services
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Waiting for services to be ready..."
+              for i in $(seq 1 60); do
+                if wget -q --spider http://api-gateway:8080/health 2>/dev/null; then
+                  echo "API Gateway is ready!"
+                  break
+                fi
+                echo "Waiting for API Gateway... ($i/60)"
+                sleep 5
+              done
+              echo "Services should be ready now."
+      containers:
+        # Internal User Tests
+        - name: internal-user-tests
+          image: nexuscloud/internal-user-tests:latest
+          imagePullPolicy: Always
+          env:
+            - name: API_GATEWAY_URL
+              value: "http://api-gateway:8080"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:3001"
+            - name: USER_SERVICE_URL
+              value: "http://user-service:3002"
+            - name: PRODUCT_SERVICE_URL
+              value: "http://product-service:3003"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:3004"
+            - name: WS_URL
+              value: "ws://notification-service:3005"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+        # Public User Tests
+        - name: public-user-tests
+          image: nexuscloud/public-user-tests:latest
+          imagePullPolicy: Always
+          env:
+            - name: API_GATEWAY_URL
+              value: "http://api-gateway:8080"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:3001"
+            - name: USER_SERVICE_URL
+              value: "http://user-service:3002"
+            - name: PRODUCT_SERVICE_URL
+              value: "http://product-service:3003"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:3004"
+            - name: WS_URL
+              value: "ws://notification-service:3005"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"

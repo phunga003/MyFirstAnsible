@@ -129,9 +129,13 @@ nexuscloud/
 │   ├── product-service/      # Product catalog & inventory
 │   ├── notification-service/ # Emails, webhooks, alerts
 │   └── frontend/             # React SPA
+├── test-machines/
+│   ├── internal-user/        # Employee simulation & tests
+│   └── public-user/          # Customer & security tests
 ├── k8s/
 │   ├── base/                 # Base Kubernetes manifests
-│   └── overlays/             # Kustomize overlays (dev/prod)
+│   ├── overlays/             # Kustomize overlays (dev/prod)
+│   └── test-jobs/            # Test runner Kubernetes Jobs
 ├── infrastructure/
 │   ├── postgres/             # Database configs
 │   ├── redis/                # Cache configs
@@ -140,6 +144,64 @@ nexuscloud/
 ├── Tiltfile                  # Tilt configuration
 └── skaffold.yaml            # Alternative: Skaffold config
 ```
+
+---
+
+## Testing
+
+NexusCloud includes comprehensive test machines that simulate real users:
+
+### Test Machines
+
+| Machine | Description | Tests |
+|---------|-------------|-------|
+| **Internal User** | Simulates employee behavior | Auth, profiles, teams, messaging, products |
+| **Public User** | Simulates customer + security probing | Registration, browsing, boundary testing, security |
+
+### Running Tests
+
+```bash
+# Run all tests (single command!)
+./scripts/run-tests.sh
+
+# Run specific test suite
+./scripts/run-tests.sh internal    # Internal user tests only
+./scripts/run-tests.sh public      # Public user tests only
+
+# Run on Kubernetes as Jobs
+kubectl apply -f k8s/test-jobs/all-tests-job.yaml
+
+# Watch test progress
+kubectl logs -n nexuscloud -l app=test-runner -f
+
+# Using Tilt (click 'run-tests' in UI or):
+tilt trigger run-tests
+```
+
+### What the Tests Cover
+
+**Internal User Tests:**
+- Service health checks
+- User registration and authentication
+- Profile management
+- Team creation and membership
+- Product catalog browsing and reviews
+- Internal messaging and notifications
+- WebSocket connectivity
+- Debug endpoint exposure
+
+**Public User Tests:**
+- Public catalog access (no auth)
+- Customer registration flow
+- Multi-user messaging
+- Boundary conditions (invalid inputs, edge cases)
+- Security probing:
+  - SQL injection attempts
+  - XSS payload handling
+  - Unauthorized access attempts
+  - JWT manipulation
+  - Rate limiting verification
+  - CORS configuration checks
 
 ---
 
@@ -177,14 +239,14 @@ NexusCloud implements industry-standard security practices:
 We're building in public. PRs welcome.
 
 ```bash
-# Run tests
-./scripts/test.sh
+# Run all tests
+./scripts/run-tests.sh
 
-# Lint
-./scripts/lint.sh
+# Deploy platform
+./scripts/setup.sh
 
-# Build all services
-./scripts/build.sh
+# Tear down
+./scripts/teardown.sh
 ```
 
 ---

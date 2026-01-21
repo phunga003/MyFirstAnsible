@@ -1,0 +1,46 @@
+# Internal User Test Job
+# Simulates employee behavior and tests internal functionality
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: internal-user-tests
+  namespace: nexuscloud
+  labels:
+    app: test-runner
+    test-type: internal-user
+    app.kubernetes.io/name: internal-user-tests
+    app.kubernetes.io/component: testing
+spec:
+  ttlSecondsAfterFinished: 300  # Clean up after 5 minutes
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: test-runner
+        test-type: internal-user
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: internal-user-tests
+          image: nexuscloud/internal-user-tests:latest
+          imagePullPolicy: Always
+          env:
+            - name: API_GATEWAY_URL
+              value: "http://api-gateway:8080"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:3001"
+            - name: USER_SERVICE_URL
+              value: "http://user-service:3002"
+            - name: PRODUCT_SERVICE_URL
+              value: "http://product-service:3003"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:3004"
+            - name: WS_URL
+              value: "ws://notification-service:3005"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"

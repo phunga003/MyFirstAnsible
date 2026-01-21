@@ -1,0 +1,46 @@
+# Public User Test Job
+# Simulates customer behavior and security probing
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: public-user-tests
+  namespace: nexuscloud
+  labels:
+    app: test-runner
+    test-type: public-user
+    app.kubernetes.io/name: public-user-tests
+    app.kubernetes.io/component: testing
+spec:
+  ttlSecondsAfterFinished: 300  # Clean up after 5 minutes
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: test-runner
+        test-type: public-user
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: public-user-tests
+          image: nexuscloud/public-user-tests:latest
+          imagePullPolicy: Always
+          env:
+            - name: API_GATEWAY_URL
+              value: "http://api-gateway:8080"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:3001"
+            - name: USER_SERVICE_URL
+              value: "http://user-service:3002"
+            - name: PRODUCT_SERVICE_URL
+              value: "http://product-service:3003"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:3004"
+            - name: WS_URL
+              value: "ws://notification-service:3005"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
