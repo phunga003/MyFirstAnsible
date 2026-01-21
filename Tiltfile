@@ -172,6 +172,52 @@ k8s_resource(
 # Ingress (optional - use port-forwards in dev)
 # k8s_yaml('k8s/base/ingress.yaml')
 
+# ========================================
+# Test Machines
+# ========================================
+
+# Internal User Tests
+docker_build(
+    'nexuscloud/internal-user-tests',
+    'test-machines/internal-user',
+    dockerfile='test-machines/internal-user/Dockerfile'
+)
+
+# Public User Tests
+docker_build(
+    'nexuscloud/public-user-tests',
+    'test-machines/public-user',
+    dockerfile='test-machines/public-user/Dockerfile'
+)
+
+# Local resource to run tests
+local_resource(
+    'run-tests',
+    cmd='./scripts/run-tests.sh',
+    auto_init=False,
+    trigger_mode=TRIGGER_MODE_MANUAL,
+    resource_deps=['api-gateway'],
+    labels=['testing']
+)
+
+local_resource(
+    'run-internal-tests',
+    cmd='./scripts/run-tests.sh internal',
+    auto_init=False,
+    trigger_mode=TRIGGER_MODE_MANUAL,
+    resource_deps=['api-gateway'],
+    labels=['testing']
+)
+
+local_resource(
+    'run-public-tests',
+    cmd='./scripts/run-tests.sh public',
+    auto_init=False,
+    trigger_mode=TRIGGER_MODE_MANUAL,
+    resource_deps=['api-gateway'],
+    labels=['testing']
+)
+
 # Print helpful info
 print("""
 ╔═══════════════════════════════════════════════════════════════════╗
@@ -190,5 +236,11 @@ print("""
 ║    Redis:              localhost:6379                             ║
 ║    RabbitMQ:           localhost:5672 (mgmt: 15672)              ║
 ║    MailHog:            http://localhost:8025                      ║
+║                                                                   ║
+║  Testing:                                                         ║
+║    Run all tests:      ./scripts/run-tests.sh                     ║
+║    Internal user:      ./scripts/run-tests.sh internal            ║
+║    Public user:        ./scripts/run-tests.sh public              ║
+║    Or click 'run-tests' in Tilt UI                                ║
 ╚═══════════════════════════════════════════════════════════════════╝
 """)
