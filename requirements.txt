@@ -1,6 +1,0 @@
-ansible
-ansible-lint
-pytest
-pytest-ansible
-molecule[docker]
-testinfra

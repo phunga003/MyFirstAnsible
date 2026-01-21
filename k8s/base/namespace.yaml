@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nexuscloud
+  labels:
+    app.kubernetes.io/name: nexuscloud
+    app.kubernetes.io/part-of: nexuscloud-platform
