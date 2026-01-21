@@ -1,6 +1,14 @@
 # NexusCloud Tiltfile
 # One command to rule them all: tilt up
 
+# ignore unused containers 
+update_settings(suppress_unused_image_warnings=[
+    "nexuscloud/internal-user-tests",
+    "[redacted secret nexuscloud-secrets:DB_USER]cloud/public-user-tests",
+    "[redacted secret nexuscloud-secrets:RABBITMQ_DEFAULT_USER]cloud/public-user-tests"
+])
+
+
 # Configuration
 config.define_string_list("services", args=True)
 cfg = config.parse()
@@ -14,7 +22,6 @@ load('ext://namespace', 'namespace_create')
 load('ext://restart_process', 'docker_build_with_restart')
 
 # Create namespace
-namespace_create('nexuscloud')
 k8s_yaml('k8s/base/namespace.yaml')
 
 # Infrastructure services (always deploy)
@@ -193,7 +200,7 @@ docker_build(
 # Local resource to run tests
 local_resource(
     'run-tests',
-    cmd='./scripts/run-tests.sh',
+    cmd='source ./scripts/run-tests.sh',
     auto_init=False,
     trigger_mode=TRIGGER_MODE_MANUAL,
     resource_deps=['api-gateway'],
@@ -202,7 +209,7 @@ local_resource(
 
 local_resource(
     'run-internal-tests',
-    cmd='./scripts/run-tests.sh internal',
+    cmd='source ./scripts/run-tests.sh internal',
     auto_init=False,
     trigger_mode=TRIGGER_MODE_MANUAL,
     resource_deps=['api-gateway'],
@@ -211,7 +218,7 @@ local_resource(
 
 local_resource(
     'run-public-tests',
-    cmd='./scripts/run-tests.sh public',
+    cmd='source ./scripts/run-tests.sh public',
     auto_init=False,
     trigger_mode=TRIGGER_MODE_MANUAL,
     resource_deps=['api-gateway'],
@@ -244,3 +251,4 @@ print("""
 ║    Or click 'run-tests' in Tilt UI                                ║
 ╚═══════════════════════════════════════════════════════════════════╝
 """)
+
