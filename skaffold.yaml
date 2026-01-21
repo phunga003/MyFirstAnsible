@@ -1,0 +1,87 @@
+# NexusCloud Skaffold Configuration
+# Alternative to Tilt
+# Usage: skaffold dev
+
+apiVersion: skaffold/v4beta6
+kind: Config
+metadata:
+  name: nexuscloud
+
+build:
+  local:
+    push: false
+  artifacts:
+    - image: nexuscloud/auth-service
+      context: services/auth-service
+      docker:
+        dockerfile: Dockerfile
+    - image: nexuscloud/user-service
+      context: services/user-service
+      docker:
+        dockerfile: Dockerfile
+    - image: nexuscloud/product-service
+      context: services/product-service
+      docker:
+        dockerfile: Dockerfile
+    - image: nexuscloud/notification-service
+      context: services/notification-service
+      docker:
+        dockerfile: Dockerfile
+    - image: nexuscloud/api-gateway
+      context: services/api-gateway
+      docker:
+        dockerfile: Dockerfile
+    - image: nexuscloud/frontend
+      context: services/frontend
+      docker:
+        dockerfile: Dockerfile
+
+manifests:
+  rawYaml:
+    - k8s/base/namespace.yaml
+    - k8s/base/configmap.yaml
+    - infrastructure/postgres/deployment.yaml
+    - infrastructure/redis/deployment.yaml
+    - infrastructure/rabbitmq/deployment.yaml
+    - infrastructure/mailhog/deployment.yaml
+    - k8s/base/auth-service.yaml
+    - k8s/base/user-service.yaml
+    - k8s/base/product-service.yaml
+    - k8s/base/notification-service.yaml
+    - k8s/base/api-gateway.yaml
+    - k8s/base/frontend.yaml
+
+deploy:
+  kubectl: {}
+
+portForward:
+  - resourceType: service
+    resourceName: frontend
+    namespace: nexuscloud
+    port: 3000
+    localPort: 3000
+  - resourceType: service
+    resourceName: api-gateway
+    namespace: nexuscloud
+    port: 8080
+    localPort: 8080
+  - resourceType: service
+    resourceName: postgres
+    namespace: nexuscloud
+    port: 5432
+    localPort: 5432
+  - resourceType: service
+    resourceName: redis
+    namespace: nexuscloud
+    port: 6379
+    localPort: 6379
+  - resourceType: service
+    resourceName: rabbitmq
+    namespace: nexuscloud
+    port: 15672
+    localPort: 15672
+  - resourceType: service
+    resourceName: mailhog
+    namespace: nexuscloud
+    port: 8025
+    localPort: 8025

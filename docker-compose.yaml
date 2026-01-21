@@ -1,0 +1,194 @@
+# NexusCloud Docker Compose
+# Alternative to Kubernetes for local development
+# Usage: docker-compose up -d
+
+version: '3.8'
+
+services:
+  # Infrastructure
+  postgres:
+    image: postgres:15-alpine
+    container_name: nexus-postgres
+    environment:
+      POSTGRES_DB: nexuscloud
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexus123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus -d nexuscloud"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexus-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: nexus-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: nexus
+      RABBITMQ_DEFAULT_PASS: nexus123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: nexus-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  # Application Services
+  auth-service:
+    build: ./services/auth-service
+    container_name: nexus-auth
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=nexuscloud
+      - DB_USER=nexus
+      - DB_PASSWORD=nexus123
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=nexuscloud-super-secret-key-2024
+      - JWT_EXPIRY=24h
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  user-service:
+    build: ./services/user-service
+    container_name: nexus-user
+    environment:
+      - NODE_ENV=development
+      - PORT=3002
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=nexuscloud
+      - DB_USER=nexus
+      - DB_PASSWORD=nexus123
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - JWT_SECRET=nexuscloud-super-secret-key-2024
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  product-service:
+    build: ./services/product-service
+    container_name: nexus-product
+    environment:
+      - NODE_ENV=development
+      - PORT=3003
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=nexuscloud
+      - DB_USER=nexus
+      - DB_PASSWORD=nexus123
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - JWT_SECRET=nexuscloud-super-secret-key-2024
+    ports:
+      - "3003:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build: ./services/notification-service
+    container_name: nexus-notification
+    environment:
+      - NODE_ENV=development
+      - PORT=3004
+      - WS_PORT=3005
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=nexuscloud
+      - DB_USER=nexus
+      - DB_PASSWORD=nexus123
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - JWT_SECRET=nexuscloud-super-secret-key-2024
+      - SMTP_HOST=mailhog
+      - SMTP_PORT=1025
+    ports:
+      - "3004:3004"
+      - "3005:3005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: nexus-gateway
+    environment:
+      - NODE_ENV=development
+      - PORT=8080
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - USER_SERVICE_URL=http://user-service:3002
+      - PRODUCT_SERVICE_URL=http://product-service:3003
+      - NOTIFICATION_SERVICE_URL=http://notification-service:3004
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=nexuscloud-super-secret-key-2024
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - user-service
+      - product-service
+      - notification-service
+
+  frontend:
+    build: ./services/frontend
+    container_name: nexus-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    name: nexuscloud-network
