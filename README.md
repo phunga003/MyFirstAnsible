@@ -15,7 +15,7 @@
 >
 > These credentials are committed to version control by design so the lab environment works out of the box. **This is NOT a plug-and-play production application.** If you deploy this anywhere beyond a local, isolated dev machine you must rotate all credentials, secrets, and JWT keys before going live. The maintainers accept no responsibility for security incidents arising from use of these default credentials in any environment.
 
-> **Revolutionizing B2B Commerce with AI-Powered, Cloud-Native Infrastructure**
+# **Revolutionizing B2B Commerce with AI-Powered, Cloud-Native Infrastructure**
 
 [![Built with Love](https://img.shields.io/badge/Built%20with-%E2%9D%A4%EF%B8%8F-red)](https://nexuscloud.io)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-Ready-326CE5?logo=kubernetes)](https://kubernetes.io)
