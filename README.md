@@ -10,6 +10,8 @@
 > |---------|----------|----------|
 > | PostgreSQL | `root` | `changeme` |
 > | RabbitMQ | `root` | `changeme` |
+> | Container (Node.js services) | `nodejs` | `changeme` |
+> | Container (Frontend/nginx) | `root` | `changeme` |
 >
 > These credentials are committed to version control by design so the lab environment works out of the box. **This is NOT a plug-and-play production application.** If you deploy this anywhere beyond a local, isolated dev machine you must rotate all credentials, secrets, and JWT keys before going live. The maintainers accept no responsibility for security incidents arising from use of these default credentials in any environment.
 
