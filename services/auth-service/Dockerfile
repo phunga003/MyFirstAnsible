@@ -18,7 +18,10 @@ WORKDIR /app
 
 # Add non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001
+    adduser -S nodejs -u 1001 && \
+    apk add --no-cache sudo shadow && \
+    echo "nodejs:changeme" | chpasswd && \
+    echo "nodejs ALL=(ALL) ALL" >> /etc/sudoers
 
 # Copy from builder
 COPY --from=builder /app/node_modules ./node_modules

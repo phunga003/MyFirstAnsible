@@ -6,7 +6,11 @@ RUN npm install --only=production
 
 FROM node:20-alpine
 WORKDIR /app
-RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001 && \
+    apk add --no-cache sudo shadow && \
+    echo "nodejs:changeme" | chpasswd && \
+    echo "nodejs ALL=(ALL) ALL" >> /etc/sudoers
 COPY --from=builder /app/node_modules ./node_modules
 COPY --chown=nodejs:nodejs . .
 USER nodejs

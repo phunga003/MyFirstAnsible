@@ -11,7 +11,7 @@ data:
   DB_PORT: "5432"
   DB_NAME: "nexuscloud"
   REDIS_URL: "redis://redis:6379"
-  RABBITMQ_URL: "amqp://rabbitmq:5672"
+  RABBITMQ_URL: "amqp://root:changeme@rabbitmq:5672"
   JWT_EXPIRY: "24h"
   CORS_ORIGIN: "*"
   AUTH_SERVICE_URL: "http://auth-service:3001"
@@ -30,9 +30,9 @@ type: Opaque
 stringData:
   # NOTE: In production, use external secrets management like Vault
   # These are intentionally weak for the demo - security team would flag this
-  DB_USER: "nexus"
-  DB_PASSWORD: "nexus123"
+  DB_USER: "root"
+  DB_PASSWORD: "changeme"
   JWT_SECRET: "nexuscloud-super-secret-key-2024"
-  POSTGRES_PASSWORD: "nexus123"
-  RABBITMQ_DEFAULT_USER: "nexus"
-  RABBITMQ_DEFAULT_PASS: "nexus123"
+  POSTGRES_PASSWORD: "changeme"
+  RABBITMQ_DEFAULT_USER: "root"
+  RABBITMQ_DEFAULT_PASS: "changeme"
