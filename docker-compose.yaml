@@ -11,14 +11,14 @@ services:
     container_name: nexus-postgres
     environment:
       POSTGRES_DB: nexuscloud
-      POSTGRES_USER: nexus
-      POSTGRES_PASSWORD: nexus123
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: changeme
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nexus -d nexuscloud"]
+      test: ["CMD-SHELL", "pg_isready -U root -d nexuscloud"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -39,8 +39,8 @@ services:
     image: rabbitmq:3.12-management-alpine
     container_name: nexus-rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: nexus
-      RABBITMQ_DEFAULT_PASS: nexus123
+      RABBITMQ_DEFAULT_USER: root
+      RABBITMQ_DEFAULT_PASS: changeme
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -67,8 +67,8 @@ services:
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=nexuscloud
-      - DB_USER=nexus
-      - DB_PASSWORD=nexus123
+      - DB_USER=root
+      - DB_PASSWORD=changeme
       - REDIS_URL=redis://redis:6379
       - JWT_SECRET=nexuscloud-super-secret-key-2024
       - JWT_EXPIRY=24h
@@ -89,10 +89,10 @@ services:
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=nexuscloud
-      - DB_USER=nexus
-      - DB_PASSWORD=nexus123
+      - DB_USER=root
+      - DB_PASSWORD=changeme
       - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - RABBITMQ_URL=amqp://root:changeme@rabbitmq:5672
       - JWT_SECRET=nexuscloud-super-secret-key-2024
     ports:
       - "3002:3002"
@@ -113,10 +113,10 @@ services:
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=nexuscloud
-      - DB_USER=nexus
-      - DB_PASSWORD=nexus123
+      - DB_USER=root
+      - DB_PASSWORD=changeme
       - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - RABBITMQ_URL=amqp://root:changeme@rabbitmq:5672
       - JWT_SECRET=nexuscloud-super-secret-key-2024
     ports:
       - "3003:3003"
@@ -138,10 +138,10 @@ services:
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=nexuscloud
-      - DB_USER=nexus
-      - DB_PASSWORD=nexus123
+      - DB_USER=root
+      - DB_PASSWORD=changeme
       - REDIS_URL=redis://redis:6379
-      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - RABBITMQ_URL=amqp://root:changeme@rabbitmq:5672
       - JWT_SECRET=nexuscloud-super-secret-key-2024
       - SMTP_HOST=mailhog
       - SMTP_PORT=1025
